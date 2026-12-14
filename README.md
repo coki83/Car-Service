@@ -11,6 +11,8 @@ An offline Android app (with Android Auto) that tells you when your next car ser
   3. **Manual entry**: tap the odometer and type the number from the dashboard at any time.
 - **Reminders**: a daily check notifies you when an item is within 1 000 km or 30 days (configurable) or overdue.
 - **Automatic trips**: a trip starts by itself when the phone connects to your car's Bluetooth (which also happens with Android Auto) or when the phone's motion sensors detect driving, and stops when you disconnect or park. For this to work while the app is closed, allow Location "all the time" and set Battery to "Unrestricted" (Settings → Automatic trips shows what is missing).
+- **Start with Blitzer.de**: optionally, a trip starts as soon as you open the Blitzer.de app (see below).
+- **Car check (OBD-II)**: with the adapter plugged in, read the check-engine light status and the stored, pending and permanent trouble codes (with short descriptions for common generic codes), see the km driven since codes were cleared, and clear the codes after a confirmation. If the car reports its odometer, the app's km are updated too.
 - **Android Auto**: shows the odometer and the most urgent items, with a Start/Stop trip button.
 
 ## Install
@@ -34,6 +36,20 @@ Android Auto only allows certain app categories. This app registers in the IoT c
 2. In the app: **Settings → OBD-II adapter**, pick it. Keep the source on **Auto**.
 
 Bluetooth LE-only adapters (some "iOS compatible" ones) are not supported yet; use a Bluetooth Classic adapter.
+
+### Car check: reading and clearing check-engine codes
+
+Open the **Car check** tab, turn the ignition on and tap **Read**. Codes are read over generic OBD-II (services 03, 07, 0A), so the engine control unit's codes show up; ABS/airbag codes and the car's own service-minder are manufacturer-specific and not readable this way. **Clear codes** (service 04) turns the light off and also resets the emissions readiness tests, so don't clear right before an inspection. If a trip is running over the same adapter, Car check uses that connection.
+
+### Start trips with Blitzer.de
+
+Android has no way for an app to be told when another app opens, except through an accessibility service. Car Service includes a tiny one that only looks at the package name of the app that comes to the screen, never at the content.
+
+1. **Settings → Automatic trips → When Blitzer.de opens**: switch on.
+2. Tap **Allow** next to "Accessibility", open **Car Service: start with Blitzer.de** and switch it on.
+3. On Android 13+ an app installed from a file may show "Restricted setting". Open **Settings → Apps → Car Service**, tap **⋮ → Allow restricted settings**, then repeat step 2.
+
+The trip ends by itself after 30 minutes parked, like a trip started by the car's Bluetooth.
 
 ## How tracking works
 

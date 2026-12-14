@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MinorCrash
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,6 +18,7 @@ import io.github.coki83.carservice.data.Store
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
+    CHECK("Car check", Icons.Default.MinorCrash),
     HISTORY("History", Icons.Default.History),
     SETTINGS("Settings", Icons.Default.Settings),
 }
@@ -48,6 +50,7 @@ fun App() {
         ) { pad ->
             when (tab) {
                 Tab.HOME -> HomeScreen(state, store, pad)
+                Tab.CHECK -> CarCheckScreen(state, pad)
                 Tab.HISTORY -> HistoryScreen(state, pad)
                 Tab.SETTINGS -> SettingsScreen(state, store, pad)
             }

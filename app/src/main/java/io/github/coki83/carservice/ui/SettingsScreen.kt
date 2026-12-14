@@ -37,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.coki83.carservice.data.*
+import io.github.coki83.carservice.tracking.AppWatcher
 import io.github.coki83.carservice.tracking.DrivingDetector
 
 fun requiredPermissions(s: Settings): List<String> {
@@ -133,6 +134,23 @@ fun SettingsScreen(state: AppState, store: Store, contentPadding: PaddingValues)
                     ) { on ->
                         val p = DrivingDetector.permission()
                         if (on && p != null && !granted(ctx, p)) activityPerm.launch(p) else updateSettings { it.copy(detectDriving = on) }
+                    }
+                    SwitchRow(
+                        Icons.Default.Radar, "When Blitzer.de opens",
+                        "Starts a trip as soon as you open the Blitzer.de app.",
+                        s.blitzerStart,
+                    ) { on -> updateSettings { it.copy(blitzerStart = on) } }
+                    if (s.blitzerStart) key(tick) {
+                        PermissionRow(Icons.Default.Accessibility, "Accessibility: Car Service on", AppWatcher.enabled(ctx)) {
+                            runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                        }
+                        if (!AppWatcher.enabled(ctx)) Text(
+                            "In Accessibility, open \"Car Service: start with Blitzer.de\" and switch it on. It only sees which app opens. " +
+                                "If Android says the setting is restricted (Android 13+, app installed from a file): open App info for " +
+                                "Car Service, tap ⋮ → \"Allow restricted settings\", then try again.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     Text(

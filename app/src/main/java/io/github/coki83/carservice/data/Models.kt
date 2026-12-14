@@ -51,6 +51,8 @@ data class Settings(
     val carBluetooth: Map<String, String> = emptyMap(),
     /** Use the phone's motion sensors to notice when you start and stop driving. */
     val detectDriving: Boolean = false,
+    /** Start a trip when Blitzer.de is opened (needs the accessibility service switched on). */
+    val blitzerStart: Boolean = false,
 )
 
 data class AppState(

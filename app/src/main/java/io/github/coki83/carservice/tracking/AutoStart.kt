@@ -16,6 +16,7 @@ enum class AutoReason(val label: String) {
     CAR("Connected to your car"),
     ANDROID_AUTO("Android Auto connected"),
     DRIVING("Driving detected"),
+    BLITZER("Blitzer.de opened"),
 }
 
 /**
