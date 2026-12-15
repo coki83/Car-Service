@@ -220,7 +220,7 @@ private fun TripCard(state: AppState) {
                     running && status.autoReason != null -> "${status.autoReason!!.label} · ${status.message}"
                     running -> status.message
                     s.trackingMode == TrackingMode.MANUAL -> "Manual entry only"
-                    s.autoStart && (s.carBluetooth.isNotEmpty() || s.obdAddress != null || s.detectDriving) -> "Starts by itself when you drive"
+                    s.autoStart && (s.carBluetooth.isNotEmpty() || s.obdAddress != null || s.detectDriving || s.blitzerStart) -> "Starts by itself when you drive"
                     s.autoStart -> "Starts with Android Auto. Pick your car's Bluetooth in Settings for every drive."
                     else -> "Press Start before you drive"
                 }

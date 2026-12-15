@@ -59,6 +59,30 @@ class Elm327(private val address: String) {
      */
     fun odometerKm(): Double? = query("01A6", "41A6", 4)?.let { it / 10.0 }
 
+    /** Check-engine light state and number of stored codes (PID 01), or null if the car does not answer. */
+    fun milStatus(): MilStatus? = query("0101", "4101", 1)?.let { a ->
+        MilStatus(milOn = (a.toInt() and 0x80) != 0, codeCount = a.toInt() and 0x7F)
+    }
+
+    /** Km driven with the check-engine light on (PID 21). */
+    fun distanceWithMilKm(): Int? = query("0121", "4121", 2)?.toInt()
+
+    /** Km driven since the trouble codes were last cleared (PID 31). */
+    fun distanceSinceClearKm(): Int? = query("0131", "4131", 2)?.toInt()
+
+    /** Stored (03), pending (07) or permanent (0A) trouble codes. Empty list when there are none. */
+    fun troubleCodes(service: Int): List<Dtc> {
+        val cmd = "%02X".format(service)
+        val raw = command(cmd, timeoutMs = 5000)
+        return DtcParser.parse(raw, service)
+    }
+
+    /**
+     * Service 04: clear trouble codes and turn off the check-engine light. Also wipes freeze-frame
+     * data and resets the readiness monitors. Ignition on, engine off. Returns true if the car confirmed.
+     */
+    fun clearTroubleCodes(): Boolean = DtcParser.clearedOk(command("04", timeoutMs = 5000))
+
     private fun query(cmd: String, prefix: String, bytes: Int): Long? {
         val resp = command(cmd)
         return parse(resp, prefix, bytes)
@@ -85,6 +109,8 @@ class Elm327(private val address: String) {
         }
         return sb.toString()
     }
+
+    data class MilStatus(val milOn: Boolean, val codeCount: Int)
 
     companion object {
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")

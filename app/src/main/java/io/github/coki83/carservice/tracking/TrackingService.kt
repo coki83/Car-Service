@@ -159,6 +159,7 @@ class TrackingService : Service() {
             update(Source.OBD, "Connecting to OBD adapter…")
             client.connect(adapter)
             elm = client
+            shared = client
         } catch (e: Exception) {
             client.close()
             return@withContext false
@@ -206,6 +207,7 @@ class TrackingService : Service() {
             }
         } finally {
             flush()
+            shared = null
             client.close()
             elm = null
         }
@@ -303,7 +305,7 @@ class TrackingService : Service() {
         while (scope.isActive) {
             delay(60_000)
             val reason = autoReason ?: continue
-            val limit = if (reason == AutoReason.CAR) 30 * 60_000L else 10 * 60_000L
+            val limit = if (reason == AutoReason.CAR || reason == AutoReason.BLITZER) 30 * 60_000L else 10 * 60_000L
             if (System.currentTimeMillis() - lastMove > limit) {
                 withContext(Dispatchers.Main) { stopTracking() }
                 return
@@ -336,6 +338,10 @@ class TrackingService : Service() {
         const val ACTION_STOP = "stop"
         private const val EXTRA_REASON = "reason"
         private const val NOTIF_ID = 1
+
+        /** The adapter connection of the running trip, so the Car check screen can use it instead of opening a second one. */
+        @Volatile var shared: Elm327? = null
+            private set
 
         private val _status = MutableStateFlow(Status())
         val status: StateFlow<Status> = _status

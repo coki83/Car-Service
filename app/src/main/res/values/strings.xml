@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Car Service</string>
+    <string name="app_watcher_description">Starts counting kilometres when you open Blitzer.de. Car Service only looks at which app is opened, never at what is on the screen, and nothing leaves the phone.</string>
 </resources>
