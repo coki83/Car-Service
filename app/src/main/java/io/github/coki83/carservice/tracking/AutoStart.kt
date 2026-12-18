@@ -34,7 +34,9 @@ object AutoStart {
     fun start(context: Context, reason: AutoReason) {
         if (!enabled(context)) return
         val status = TrackingService.status.value
-        if (status.running) return
+        // A trip that started for another reason (car Bluetooth, driving) now lasts as long as Blitzer.de runs.
+        val upgrade = status.running && reason == AutoReason.BLITZER && status.autoReason != null && status.autoReason != reason
+        if (status.running && !upgrade) return
         val intent = TrackingService.intent(context, reason)
         try {
             androidx.core.content.ContextCompat.startForegroundService(context, intent)

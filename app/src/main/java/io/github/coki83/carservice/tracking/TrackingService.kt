@@ -92,6 +92,9 @@ class TrackingService : Service() {
             autoReason = intent?.getStringExtra(EXTRA_REASON)?.let { r -> runCatching { AutoReason.valueOf(r) }.getOrNull() }
             job = scope.launch { run() }
             scope.launch { parkedWatchdog() }
+        } else if (intent?.getStringExtra(EXTRA_REASON) == AutoReason.BLITZER.name && autoReason != null) {
+            autoReason = AutoReason.BLITZER
+            _status.value = _status.value.copy(autoReason = autoReason)
         } else if (intent?.getStringExtra(EXTRA_REASON) == null) {
             // The user pressed Start during an automatic trip: keep it running until they stop it.
             autoReason = null
@@ -291,7 +294,7 @@ class TrackingService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, TrackingService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(this, Notifications.CHANNEL_TRACKING)
             .setSmallIcon(R.drawable.ic_car)
-            .setContentTitle("Tracking kilometres")
+            .setContentTitle(if (autoReason == AutoReason.BLITZER) "Tracking kilometres until you exit Blitzer.de" else "Tracking kilometres")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -302,9 +305,24 @@ class TrackingService : Service() {
 
     /** Automatic trips end on their own once the car has been parked for a while. */
     private suspend fun parkedWatchdog() {
+        var blitzerSeen = System.currentTimeMillis()
         while (scope.isActive) {
-            delay(60_000)
+            delay(30_000)
             val reason = autoReason ?: continue
+            if (reason == AutoReason.BLITZER) {
+                val now = System.currentTimeMillis()
+                if (BlitzerWatch.running()) blitzerSeen = now
+                if (BlitzerWatch.canTellWhenClosed()) {
+                    // Run for as long as Blitzer.de runs; stop shortly after it is exited.
+                    if (now - blitzerSeen > 90_000) {
+                        withContext(Dispatchers.Main) { stopTracking() }
+                        return
+                    }
+                    continue
+                }
+                // Without notification access we only know when Blitzer.de is on screen: count that as driving.
+                if (BlitzerWatch.onScreen()) lastMove = now
+            }
             val limit = if (reason == AutoReason.CAR || reason == AutoReason.BLITZER) 30 * 60_000L else 10 * 60_000L
             if (System.currentTimeMillis() - lastMove > limit) {
                 withContext(Dispatchers.Main) { stopTracking() }

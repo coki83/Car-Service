@@ -38,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.coki83.carservice.data.*
 import io.github.coki83.carservice.tracking.AppWatcher
+import io.github.coki83.carservice.tracking.BlitzerWatch
 import io.github.coki83.carservice.tracking.DrivingDetector
 
 fun requiredPermissions(s: Settings): List<String> {
@@ -137,15 +138,20 @@ fun SettingsScreen(state: AppState, store: Store, contentPadding: PaddingValues)
                     }
                     SwitchRow(
                         Icons.Default.Radar, "When Blitzer.de opens",
-                        "Starts a trip as soon as you open the Blitzer.de app.",
+                        "Counts kilometres while Blitzer.de runs, and stops when you exit Blitzer.de.",
                         s.blitzerStart,
                     ) { on -> updateSettings { it.copy(blitzerStart = on) } }
                     if (s.blitzerStart) key(tick) {
                         PermissionRow(Icons.Default.Accessibility, "Accessibility: Car Service on", AppWatcher.enabled(ctx)) {
                             runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS)) }
                         }
-                        if (!AppWatcher.enabled(ctx)) Text(
-                            "In Accessibility, open \"Car Service: start with Blitzer.de\" and switch it on. It only sees which app opens. " +
+                        PermissionRow(Icons.Default.NotificationsActive, "Notification access: Car Service on", BlitzerWatch.notificationAccess(ctx)) {
+                            runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                        }
+                        if (!AppWatcher.enabled(ctx) || !BlitzerWatch.notificationAccess(ctx)) Text(
+                            "Accessibility tells the app when Blitzer.de opens; notification access tells it when Blitzer.de is " +
+                                "still running in the background and when you exit it. Without notification access the trip ends 30 minutes after parking. " +
+                                "Both only look at Blitzer.de, nothing else. " +
                                 "If Android says the setting is restricted (Android 13+, app installed from a file): open App info for " +
                                 "Car Service, tap ⋮ → \"Allow restricted settings\", then try again.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
