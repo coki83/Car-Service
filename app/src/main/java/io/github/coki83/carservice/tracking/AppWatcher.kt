@@ -19,6 +19,8 @@ class AppWatcher : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
+        // The notification shade and keyboards also fire window events; they don't mean another app opened.
+        if (pkg != "com.android.systemui" && !pkg.contains("inputmethod", ignoreCase = true)) BlitzerWatch.foregroundPkg = pkg
         if (!isBlitzer(pkg)) return
         if (!Store.get(this).state.value.settings.blitzerStart) return
         val now = System.currentTimeMillis()
@@ -31,7 +33,7 @@ class AppWatcher : AccessibilityService() {
 
     companion object {
         /** Blitzer.de (de.blitzer) and its PRO/Plus variants. */
-        fun isBlitzer(pkg: String) = pkg == "de.blitzer" || pkg.startsWith("de.blitzer.")
+        fun isBlitzer(pkg: String) = BlitzerWatch.isBlitzer(pkg)
 
         /** True when the user has switched this service on in Android's accessibility settings. */
         fun enabled(context: Context): Boolean {

@@ -47,9 +47,10 @@ Android has no way for an app to be told when another app opens, except through 
 
 1. **Settings → Automatic trips → When Blitzer.de opens**: switch on.
 2. Tap **Allow** next to "Accessibility", open **Car Service: start with Blitzer.de** and switch it on.
-3. On Android 13+ an app installed from a file may show "Restricted setting". Open **Settings → Apps → Car Service**, tap **⋮ → Allow restricted settings**, then repeat step 2.
+3. Tap **Allow** next to "Notification access" and switch Car Service on. This lets the app see Blitzer.de's "running" notification, so it knows Blitzer.de is still running in the background and when you exit it. It also starts a trip when Blitzer.de starts by itself.
+4. On Android 13+ an app installed from a file may show "Restricted setting". Open **Settings → Apps → Car Service**, tap **⋮ → Allow restricted settings**, then repeat steps 2 and 3.
 
-The trip ends by itself after 30 minutes parked, like a trip started by the car's Bluetooth.
+With notification access, the trip keeps running in the background for as long as Blitzer.de runs (also while parked) and stops about a minute after you exit Blitzer.de. If a trip had already started from the car's Bluetooth, it then also lasts until Blitzer.de is exited. Without notification access the trip ends 30 minutes after parking.
 
 ## How tracking works
 
